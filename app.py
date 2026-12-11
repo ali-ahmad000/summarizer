@@ -25,7 +25,7 @@ with st.sidebar:
     )
     model = st.selectbox(
         "Groq model",
-        ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"],
+        ["openai/gpt-oss-120b"],
         help="If a model is ever retired, check https://console.groq.com/docs/models for a current one.",
     )
     if st.button("🗑️ Clear everything"):
@@ -65,7 +65,7 @@ def fetch_transcript(video_id: str) -> str:
         return " ".join(d["text"] for d in data)
 
 
-def ask_groq(client: Groq, messages, temperature=0.3, max_tokens=1500) -> str:
+def ask_groq(client: Groq, messages, temperature=0.3, max_tokens=4000) -> str:
     resp = client.chat.completions.create(
         model=model,
         messages=messages,
@@ -94,7 +94,7 @@ def condense(client: Groq, transcript: str) -> str:
                     {"role": "system", "content": "You write detailed, factual notes."},
                     {"role": "user", "content": f"Write detailed bullet-point notes of this part of a video transcript:\n\n{chunk}"},
                 ],
-                max_tokens=800,
+                max_tokens=2500,
             )
         )
         progress.progress((i + 1) / len(chunks), text=f"Processed part {i + 1} of {len(chunks)}")
